@@ -1,10 +1,12 @@
 import mysql.connector
 import time
+#241 242 business casual
+# http://localhost/phpmyadmin5.2.3/index.php?route=/sql&pos=0&db=college_management_database&table=faculty
 db = mysql.connector.connect(
     host="localhost",
     user="root",
     password="",
-    database="College_Management_System_Database"
+    database="College_Management_Database"
 )
 cursor = db.cursor()
 
@@ -42,21 +44,18 @@ class Student_Master:
         AC = int(input("How many courses to add to student?: "))
         for i in range(AC):
             self.StuCourses.append(input("Enter Course Name: "))
-        for b in range(len(self.Courses)):
-            self.SaveCourses += self.Courses[b] +","
+        for b in range(len(self.StuCourses)):
+            self.SaveCourses += self.StuCourses[b] +","
         self.StuGpa = input("Enter Student's GPA: ")
         sql = "INSERT INTO Student VALUES (%s, %s, %s, %s, %s)"
-        values = (self.StuID, self.StuName, self.StuMajor, self.StuCourses, self.StuGpa)
+        values = (self.StuID, self.StuName, self.StuMajor, self.SaveCourses, self.StuGpa)
         cursor.execute(sql, values)
         db.commit()
-    def Display_Student(self, userID):
+    def Display_Student(self):
         cursor.execute("SELECT * FROM Student")
         for row in cursor.fetchall():
-            if (row[1] == userID):
-                print(row)
-                break
-            else:
-                print("Error Student not found!")
+            print(row)
+
 
     def Modify_Student(self):
         self.StuID = int(input("Enter Student ID: "))
@@ -65,8 +64,8 @@ class Student_Master:
         AC = int(input("How many courses to add to student?: "))
         for i in range(AC):
             self.StuCourses.append(input("Enter Course Name: "))
-        for b in range(len(self.Courses)):
-            self.SaveCourses += self.Courses[b] +","
+        for b in range(len(self.StuCourses)):
+            self.SaveCourses += self.StuCourses[b] +","
         self.StuGpa = input("Enter Student's New GPA: ")
         sql = """
         UPDATE Student
@@ -76,7 +75,7 @@ class Student_Master:
         GPA =%s,
         WHERE StudentID =%s
         """
-        cursor.execute(sql,(self.StuID, self.StuName, self.StuMajor, self.StuCourses, self.StuGpa))
+        cursor.execute(sql,(self.StuName, self.StuMajor, self.SaveCourses, self.StuGpa, self.StuID)) #ERROR NEAR HERE
         print("Record Updated!" if cursor.rowcount else "Student not found!")
 
 class Faculty_Master:
@@ -96,20 +95,33 @@ class Faculty_Master:
         for b in range(len(self.FacTeachesCourses)):
             self.SaveTaughtCourses += self.FacTeachesCourses[b] +","
         sql = "INSERT INTO Faculty VALUES (%s, %s, %s, %s)"
-        values = (self.FacID, self.FacName, self.FacDepartment, self.FacTaughtCourses)
+        values = (self.FacID, self.FacName, self.FacDepartment, self.SaveTaughtCourses)
         cursor.execute(sql, values)
         db.commit()
         
-    def Display_Faculty(self, userID):
+    def Display_Faculty(self):
         cursor.execute("SELECT * FROM Faculty")
         for row in cursor.fetchall():
-            if (row[1] == userID):
-                print(row)
-                break
-            else:
-                print("Error Faculty not found!")
-    def Modify_Faculty(self):
+            print(row)
 
+    def Modify_Faculty(self):
+        self.FacID = int(input("Enter Faculty ID: "))
+        self.FacName = input("Enter New Faculty Name: ")
+        self.FacDepartment = input("Enter New Faculty's Department: ")
+        AC = int(input("How many courses does this faculty teach?: "))
+        for i in range(AC):
+            self.FacTeachesCourses.append(input("Enter Course Name: "))
+        for b in range(len(self.FacTeachesCourses)):
+            self.SaveTaughtCourses += self.FacTeachesCourses[b] + ","
+        sql = """
+                UPDATE Faculty
+                SET Name =%s, 
+                Department =%s,
+                Teaches_Courses =%s,
+                WHERE FacultyID =%s
+                """
+        cursor.execute(sql, (self.FacName, self.FacDepartment, self.SaveTaughtCourses, int(self.FacID))) #ERROR NEAR HERE
+        print("Record Updated!" if cursor.rowcount else "Student not found!")
 
 
 
@@ -135,11 +147,9 @@ while True:
                 NewStu.Create_Student()
             elif(UC1 == "2"):
                 DSPLYStu = Student_Master()
-                UI = input("Enter student ID: ")
-                DSPLYStu.Display_Student(UI)
+                DSPLYStu.Display_Student()
             elif(UC1 == "3"):
                 ModStu = Student_Master()
-                UI = input("Enter student ID: ")
                 ModStu.Modify_Student()
             elif(UC1 == "4"):
                 break
@@ -157,10 +167,10 @@ while True:
                 NewFac.Create_Faculty()
             elif(UC2 == "2"):
                 DSPLYFac = Faculty_Master()
-                UI = input("Enter faculty ID: ")
-                DSPLYStu.Display_Faculty(UI)
+                DSPLYFac.Display_Faculty()
             elif(UC2 == "3"):
-                
+                ModFac = Faculty_Master()
+                ModFac.Modify_Faculty()
     elif(UC == "3"):
         break
         
